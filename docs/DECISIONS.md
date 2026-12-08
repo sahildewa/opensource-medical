@@ -1,0 +1,21 @@
+# Decisions and assumptions
+
+- 2026-11-26: The app lives in a single project folder. All changes stay inside it; no files outside the project are touched.
+- 2026-11-26: Business timezone is IST (UTC+5:30) for "today", expiry cutoffs and the expired-sale trigger. This is the target market and avoids an extra settings dependency.
+- 2026-11-26: The private claude.ai spec link cannot be fetched by the agent. `docs/SPEC.md` is reconstructed from the pasted build kit (batch/expiry, FEFO, one `db.batch` per checkout, Cloudflare free-plan limits, DO login guard, security, tests).
+- 2026-11-26: Stack is Cloudflare Workers + Vite + React + Hono + Drizzle on D1, with a SQLite-backed Durable Object for login throttling. This is the kit's stack; no other runtime is introduced.
+- 2026-11-26: Money is stored as integer paise everywhere; no floating point.
+- 2026-11-26: Stock is stored in base units (tablets/ml/etc.). Pack sizes convert at the edges only.
+- 2026-11-26: Expiry is stored as the last calendar day of the expiry month (e.g. `2027-08` -> `2027-08-31`). A batch is sellable only while `expiry >= today`.
+- 2026-11-26: Default tax is 12% on medicines; tax is MRP-inclusive and computed per line from the inclusive gross.
+- 2026-11-26: PBKDF2 iteration count is configurable via `PBKDF2_ITERATIONS`; the default is 25,000. Measured on this PC with Node 24 (Win32 x64): **4.82 ms median** (min 4.50, max 6.73, 7 runs) for one derivation. This fits inside the Cloudflare free-plan 10 ms CPU budget with headroom for the rest of the login request, but it is close; the measurement script is `scripts/measure-hash.mjs` and must be rerun on the deployment machine.
+- 2026-11-26: Local demo credentials are seeded only for local development and are documented as such. They must be replaced before any deployment.
+- 2026-11-26: No deployment is performed by the agent; `wrangler deploy` is the user's step.
+- 2026-11-26: FEFO checkout uses D1's atomic `batch` and relies on `CHECK (qty_on_hand_base >= 0)` plus a BEFORE UPDATE trigger for expired batches. No application-level optional guard is used, so a concurrent last-unit sale fails the whole batch instead of silently succeeding with zero rows.
+- 2026-11-26: Scanning uses keyboard-wedge input, a GS1 parser and the browser-native `BarcodeDetector` camera API. The kit's self-hosted `barcode-detector` wasm package is not added yet; on browsers without `BarcodeDetector` the UI explicitly falls back to a USB/Bluetooth scanner. This is the one knowingly partial item (T8).
+- 2026-11-26: `.dev.vars` contains only a local demo setup token and is gitignored. It is never used for production; deployment uses `wrangler secret put SETUP_TOKEN`.
+- 2026-11-26: Demo seed dates are generated relative to the current date so the near-expiry and expired reports stay meaningful whenever the project is opened.
+- 2026-11-26: UI primitives are small project-owned, shadcn-style components (Button, Input, Card, Modal, Badge, Table) rather than generated shadcn CLI files. This keeps dependencies and generated code to a minimum while `design-system/MASTER.md` defines the tokens and rules.
+- 2026-11-26: The Impeccable design tool was not installed; the design system was authored directly in `design-system/MASTER.md` and implemented with Tailwind v4 tokens.
+- 2026-11-26: `@cloudflare/vitest-pool-workers` is installed, but the current tests run in Node because the pure logic and auth hash modules need no Worker runtime. Integration is covered by `scripts/smoke-api.mjs` against the actual local Worker. A workerd-pool test can be added later if a binding-specific regression appears.
+- 2026-11-26: Automated smoke result: FEFO excluded the expired seed batch; two concurrent last-unit sales produced exactly one 201 and one 409; the idempotent replay returned the same bill; a return restored the same batch; cancellation restored the remaining quantity; reconciliation was balanced; a purchase created a new batch with 15 base units.

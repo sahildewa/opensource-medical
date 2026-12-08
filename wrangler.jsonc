@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pharmacy-app",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // Replace with the database_id printed by `npx wrangler d1 create pharmacy-db`.
+      // Local development works with this placeholder. For your own live deployment,
+      // keep the real id in the git-ignored wrangler.local.jsonc instead (see README).
+      "database_name": "pharmacy-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "AUTH_GUARD", "class_name": "AuthGuardDO" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AuthGuardDO"] }
+  ],
+  "triggers": {
+    "crons": ["0 1 * * *"]
+  },
+  "vars": {
+    "APP_NAME": "MediStore",
+    "PBKDF2_ITERATIONS": "25000",
+    "SESSION_TTL_HOURS": "12"
+  }
+}

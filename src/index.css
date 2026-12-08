@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f8faf9;
+  --color-surface: #ffffff;
+  --color-ink: #12211f;
+  --color-muted: #5b6b68;
+  --color-line: #dbe5e2;
+  --color-accent: #0f766e;
+  --color-accent-dark: #0b5d56;
+  --color-accent-soft: #e6f3f0;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-warn: #b54708;
+  --color-warn-soft: #fffaeb;
+  --color-ok: #067647;
+  --color-ok-soft: #ecfdf3;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: #b7e4dc;
+  }
+}
+
+@layer utilities {
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .safe-bottom {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------------------------------------------------------------- receipt */
+
+.receipt-80 {
+  width: 80mm;
+  max-width: 100%;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #000;
+  background: #fff;
+}
+.invoice-a4 {
+  width: 210mm;
+  max-width: 100%;
+  padding: 12mm;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: #000;
+  background: #fff;
+}
+.receipt-80 table,
+.invoice-a4 table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.receipt-80 table {
+  font-size: 10px;
+}
+/* The medicine type sits between Item and Batch; keep it narrow enough that
+   the item name still starts on its own line on an 80mm roll. */
+.receipt-80 .type-col {
+  width: 13mm;
+}
+.receipt-80 th,
+.receipt-80 td,
+.invoice-a4 th,
+.invoice-a4 td {
+  text-align: left;
+  padding: 2px 0;
+  vertical-align: top;
+}
+.invoice-a4 th,
+.invoice-a4 td {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 6px 4px;
+}
+.receipt-80 .right,
+.invoice-a4 .right {
+  text-align: right;
+}
+
+#print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 6mm;
+  }
+  body {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #print-area {
+    display: block !important;
+    visibility: visible !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: #fff;
+  }
+  #print-area * {
+    visibility: visible !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

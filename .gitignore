@@ -1,0 +1,17 @@
+node_modules/
+dist/
+# Your own deployment config with a real D1 database id (see README)
+wrangler.local.jsonc
+dist-ssr/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+seeds/demo.generated.sql
+coverage/
+*.log
+seeds/*.generated.sql
+*.local
+.DS_Store
+Thumbs.db
